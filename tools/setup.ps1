@@ -66,7 +66,9 @@ function Run($what, [string[]]$cmd) {
   $code = Exec $cmd
   if ($code -ne 0) { Fail "$what failed (exit code $code)." }
 }
-function Winget($id, $what) {
+# Not "Winget": PowerShell finds a function before a program, so the winget call
+# inside it would call the function again, forever.
+function Install-WithWinget($id, $what) {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Fail "winget is missing. Install 'App Installer' from the Microsoft Store, or install $what yourself." }
   Exec @('winget', 'install', '-e', '--id', $id, '--accept-package-agreements', '--accept-source-agreements') | Out-Null
   Refresh-Path
@@ -94,7 +96,7 @@ $pyargs = Find-Python
 if (-not $pyargs) {
   Say "  Python 3.10 or newer is not installed."
   if (-not (Ask "  Install Python 3.12 now (winget, about 30 MB)?")) { Fail "Python 3 is required." }
-  Winget 'Python.Python.3.12' 'Python'
+  Install-WithWinget 'Python.Python.3.12' 'Python'
   $pyargs = Find-Python
   if (-not $pyargs) { Fail "Python installed, but Windows has not picked it up yet: close this window and run Setup.cmd again." }
 }
@@ -108,7 +110,7 @@ foreach ($tool in @(@('cmake', 'Kitware.CMake', '30 MB'), @('ninja', 'Ninja-buil
   if (Get-Command $tool[0] -ErrorAction SilentlyContinue) { continue }
   Say "  $($tool[0]) is not installed."
   if (-not (Ask "  Install $($tool[0]) now (winget, about $($tool[2]))?")) { Fail "$($tool[0]) is required." }
-  Winget $tool[1] $tool[0]
+  Install-WithWinget $tool[1] $tool[0]
   if (-not (Get-Command $tool[0] -ErrorAction SilentlyContinue)) { Fail "$($tool[0]) installed, but Windows has not picked it up yet: close this window and run Setup.cmd again." }
 }
 # MinGW-w64 gcc (MSYS2). The host and the lifted C are built with gcc: the
@@ -121,7 +123,7 @@ if (-not (Test-Path $Gcc)) {
 if (-not (Test-Path $Gcc)) {
   Say "  MinGW-w64 gcc is not installed."
   if (-not (Ask "  Install MSYS2 and its mingw64 gcc now (winget then pacman, about 1 GB)?")) { Fail "MinGW-w64 gcc is required." }
-  Winget 'MSYS2.MSYS2' 'MSYS2'
+  Install-WithWinget 'MSYS2.MSYS2' 'MSYS2'
   if (-not (Test-Path 'C:\msys64\usr\bin\bash.exe')) { Fail "MSYS2 did not install to C:\msys64. Install it from msys2.org, then run Setup.cmd again." }
   Run "Installing gcc" @('C:\msys64\usr\bin\bash.exe', '-lc', 'pacman -S --needed --noconfirm mingw-w64-x86_64-gcc')
   $Gcc = 'C:\msys64\mingw64\bin\gcc.exe'
