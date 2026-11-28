@@ -25,7 +25,7 @@ Win32 window, and runs the engine's own frame loop against the original assets.
 Working:
 
 - **The playpen renders** — tiled wallpaper, toy shelf, and the pet drawn by the
-  engine's ball rasteriser from the real `.lnz`/`.bdt` geometry, at the ~18 fps
+  engine's ball rasterizer from the real `.lnz`/`.bdt` geometry, at the ~18 fps
   the engine was written for.
 - **The pet behaves** — the full state machine: idling, exploring, locomoting,
   stalking, swatting, eating, suckling, sleeping, plus the mouse in its hole.
@@ -51,6 +51,48 @@ Nine Win16 imports the engine actually reaches are still stubs; run with
 the runtime prints each one (`[win16] unimplemented: ...`) the first time it is reached. See the [roadmap](docs/roadmap.md) for
 what is planned and what the evidence for each item is.
 
+## Getting Started
+
+You need **your own Catz install**: the folder holding `CATZDLL.DLL`,
+`CATZ.WAD` and the `PTZFILES`, `PLAYPENZ` and `SOUNDS` data, and **your own
+serial number** (below). Nothing from the game is in this repository or
+downloaded for you; everything is built on your machine from your copy.
+
+### The installer (easiest)
+
+1. Download `Catz-Recomp-Installer-windows-x64.exe`: from the
+   [releases](https://github.com/sp00nznet/catz-recomp/releases) once there is
+   one, until then from the newest run of the
+   [installer workflow](https://github.com/sp00nznet/catz-recomp/actions/workflows/installer.yml)
+   (signed in to GitHub, under **Artifacts**).
+2. Open it and point it at your Catz folder. Its `catz.ini` needs your serial
+   number (below).
+3. Press **Build my recomp**, and when it's done, **Play**.
+
+### The setup script
+
+1. Download this repository (the green **Code** button, then **Download ZIP**)
+   and unzip it somewhere with 300 MB free.
+2. Double-click **`Setup.cmd`** (`Setup.cmd -GameDir <your Catz folder>` names
+   the folder; `-Serial <your serial>` gives the serial when your `catz.ini`
+   has none; `-Yes` answers yes to everything).
+3. Play with **`Catz.cmd`** in that folder.
+
+The script asks before installing anything (Python 3.10+ with `capstone`,
+CMake, Ninja, MSYS2's MinGW-w64 gcc), fetches pcrecomp (`main`) beside this
+folder if it is missing, copies your install into `game\`, checks
+`game\catz.ini` for your serial (and asks for it once if it is not there; it is
+never logged), lifts the game with pcrecomp's own code map (no IDA) and builds
+`build\catz.exe`. A rerun skips finished steps; if it stops, it says why in one
+sentence, and the details are in `setup.log`.
+
+If your install keeps `CATZDLL.DLL` in `WINDOWS\SYSTEM`, as the original
+installer did, copy it into the Catz folder beside `CATZ.WAD` first.
+
+### Step by step
+
+The commands are in [Building](#building), below.
+
 ## Building
 
 The lifted C is **not** in this repository. It is a machine translation of the
@@ -60,17 +102,19 @@ own copy, the same way you supply the game data.
 The toolchain and the Win16 runtime live in
 [pcrecomp](https://github.com/sp00nznet/pcrecomp) (`tools/ne/`,
 `runtime/win16/`); this repository holds only what is Catz's own. Check pcrecomp
-out next to this repository as `tools/`, or point `PCRECOMP_DIR` at it. Then,
-with the game binaries in `game/`:
+out next to this repository (`git clone https://github.com/sp00nznet/pcrecomp
+../pcrecomp`) and point `PCRECOMP_DIR` at it. Then, with your install copied
+into `game/`:
 
 ```bash
-python tools/relift.py --ida        # IDA code maps, lift, image, glue, EH guard
-cmake -B build -G Ninja             # -DCATZ_DATA_DIR=<your install> if not ../catzng/catz
+python tools/relift.py              # code map, lift, image, glue, EH guard
+cmake -B build -G Ninja -DPCRECOMP_DIR=../pcrecomp -DCATZ_DATA_DIR=$PWD/game
 cmake --build build
 ```
 
-`--ida` exports IDA 9's code maps into `work/ida/` (needs idalib under Python
-3.11); once they exist, plain `python tools/relift.py` re-lifts. Everything it
+The code map is pcrecomp's own (`ne_codemap.py`); no IDA is needed. IDA 9's
+maps still win when they are in `work/ida/` (`--ida` exports them first, with
+idalib under Python 3.11). Everything it
 writes goes to `work/`, which is gitignored. `tools/entry_seeds.json` lists the
 entry points found by running the game that no code map knows about; add to it
 with pcrecomp's `tools/ne/seed_misses.py` from a run log.
@@ -90,7 +134,7 @@ cache variable) at a real install — the directory containing `PTZFILES`,
 ### …including your own serial number
 
 Catz asks for a serial number on first run, and this project ships neither one
-nor any way around one. It is licence data belonging to your copy of the game.
+nor any way around one. It is license data belonging to your copy of the game.
 Put it where the game already looks — `catz.ini` in the install root:
 
 ```ini
@@ -117,7 +161,7 @@ work/       lifted C, IDA maps, memory image, generated headers (gitignored)
 game/       original binaries (gitignored, not redistributable)
 ```
 
-## Licence, and what it does not cover
+## License, and what it does not cover
 
 The code in this repository — its tools, its runtime configuration and the
 documentation — is MIT licensed, as is pcrecomp, which it builds on. See

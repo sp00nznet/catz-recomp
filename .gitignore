@@ -3,6 +3,7 @@ game/
 
 # Generated build artifacts
 build/
+build-farm/
 build_data/*.bin
 
 # IDA databases
@@ -48,3 +49,7 @@ DOGZ*.zip
 ODDBALLZ.iso
 dogz/
 oddballz/
+
+# Made by Setup.cmd
+Catz.cmd
+setup.log

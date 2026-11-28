@@ -25,7 +25,7 @@ endif()
 set(WORK_DIR "${CMAKE_SOURCE_DIR}/work" CACHE PATH "generated tree")
 file(GLOB SEGMENT_SOURCES CONFIGURE_DEPENDS "${WORK_DIR}/src/*.c")
 if(NOT SEGMENT_SOURCES)
-    message(FATAL_ERROR "No lifted sources in ${WORK_DIR}/src. Run: python tools/relift.py --ida")
+    message(FATAL_ERROR "No lifted sources in ${WORK_DIR}/src. Run: python tools/relift.py")
 endif()
 
 include_directories("${WORK_DIR}/runtime" "${WIN16_RT}" "${WIN16_RT}/host")

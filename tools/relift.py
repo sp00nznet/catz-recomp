@@ -4,12 +4,13 @@ relift.py - Regenerate Catz's lifted tree from your own copy of the game.
 Everything below work/ is derived from CATZDLL.DLL and CATZ.WAD and is never
 committed. One command, so a re-lift cannot silently skip a step:
 
-    python tools/relift.py            # IDA maps must already be in work/ida/
-    python tools/relift.py --ida      # export them first (needs IDA 9 idalib)
+    python tools/relift.py            # pcrecomp's own code map (no IDA)
+    python tools/relift.py --ida      # IDA 9's maps instead (needs idalib)
 
 What it runs, all from pcrecomp (PCRECOMP_DIR, default ../tools):
-  ida/ida_export.py   per-module code maps  -> work/ida/<MODULE>.json
-  ne/ne_link.py       lift both modules into one numbering, build the image,
+  ida/ida_export.py   with --ida: per-module code maps -> work/ida/<MODULE>.json
+  ne/ne_link.py       lift both modules into one numbering (with the code map
+                      in work/ida/ when there is one, else ne_codemap's), build the image,
                       and regenerate the glue (segments.h, dispatch, stubs)
   ne/patch_borland_eh.py  the Borland EH cleanup-chain guard
 """

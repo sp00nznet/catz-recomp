@@ -1,0 +1,33 @@
+{
+  "title": "Catz",
+  "repo": "sp00nznet/catz-recomp",
+  "accent": "#e07b39",
+  "note": {
+    "windows": "Point it at your Catz folder: the one holding CATZDLL.DLL, CATZ.WAD and PTZFILES (if your install keeps CATZDLL.DLL in WINDOWS\\SYSTEM, copy it in beside CATZ.WAD). Its catz.ini needs your serial number under [Catz] (Serial Number=...); Setup.cmd -Serial adds it. The build takes about 10 minutes. Python, CMake, Ninja and MSYS2's MinGW gcc (about 1 GB) are installed if they are missing."
+  },
+  "game": {
+    "name": "Catz (PF.Magic, 1996)",
+    "files": [
+      "CATZDLL.DLL",
+      "CATZ.WAD"
+    ]
+  },
+  "sources": [
+    {
+      "repo": "sp00nznet/pcrecomp",
+      "ref": "main",
+      "dir": "pcrecomp"
+    }
+  ],
+  "setup": {
+    "windows": [
+      "cmd",
+      "/c",
+      "Setup.cmd",
+      "-Yes",
+      "-GameDir",
+      "{game}"
+    ]
+  },
+  "play": "Catz.cmd"
+}
